@@ -1,0 +1,60 @@
+# Build and test on every push to main and on every pull request build.
+# Microsoft-hosted agent by default. To use your own PC, install a self-hosted agent and replace
+#   vmImage: windows-latest    with    name: Default
+trigger:
+  branches:
+    include: [ main ]
+
+variables:
+  buildConfiguration: Release
+
+stages:
+- stage: UnitTest
+  displayName: Build and unit test
+  jobs:
+  - job: Unit
+    pool:
+      vmImage: windows-latest
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10
+      inputs:
+        packageType: sdk
+        version: 10.0.x
+    - script: dotnet build PayrollSystem.sln --configuration $(buildConfiguration)
+      displayName: Build solution
+    - task: DotNetCoreCLI@2
+      displayName: Run unit tests
+      inputs:
+        command: test
+        projects: tests/Payroll.UnitTests/Payroll.UnitTests.csproj
+        arguments: --configuration $(buildConfiguration) --no-build
+        testRunTitle: Unit tests
+
+- stage: IntegrationTest
+  displayName: Integration test on LocalDB
+  dependsOn: UnitTest
+  jobs:
+  - job: Integration
+    pool:
+      vmImage: windows-latest
+    steps:
+    - task: UseDotNet@2
+      displayName: Install .NET 10
+      inputs:
+        packageType: sdk
+        version: 10.0.x
+    - powershell: |
+        sqllocaldb create MSSQLLocalDB
+        sqllocaldb start MSSQLLocalDB
+      displayName: Start LocalDB
+    - task: DotNetCoreCLI@2
+      displayName: Run integration tests
+      inputs:
+        command: test
+        projects: tests/Payroll.IntegrationTests/Payroll.IntegrationTests.csproj
+        arguments: --configuration $(buildConfiguration)
+        testRunTitle: Integration tests
+    - publish: database
+      artifact: database-scripts
+      displayName: Publish database scripts

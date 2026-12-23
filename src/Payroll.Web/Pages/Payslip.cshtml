@@ -1,0 +1,12 @@
+@page "{id:long}"
+@model PayslipModel
+@inject IConfiguration Configuration
+@{ var s = Model.Slip; ViewData["Title"] = $"Payslip {s.Code} {Show.Month(s.Month)}"; }
+<div class="top noprint"><a href="@(User.IsInRole("PayrollOfficer") ? $"/Payroll/Register?month={s.Month:yyyy-MM}" : "/MyPayslips")">Back</a><button type="button" class="plain" onclick="window.print()">Print</button></div>
+<div class="card stack"><div class="top"><div><h1>Payslip for @Show.Month(s.Month)</h1><p class="lead">@Configuration["CompanyName"]</p></div>@if (s.Status != "Locked") { <span class="tag warn">Draft, not final</span> }</div>
+<dl><dt>Employee</dt><dd>@s.Code – @s.Name</dd><dt>Department</dt><dd>@s.Department</dd><dt>PAN</dt><dd>@s.Pan</dd><dt>UAN</dt><dd>@(s.Uan ?? "–")</dd><dt>Paid days</dt><dd>@Show.Days(s.PaidDays)</dd></dl>
+<div class="pair">
+@foreach (var (heading, type, total) in new[] { ("Earnings", "Earning", s.Gross), ("Deductions", "Deduction", s.Deductions) }) {
+<div><h2>@heading</h2><table><tbody>@foreach (var l in Model.Lines.Where(l => l.Type == type)) { <tr><td>@l.Name@if (l.Rate is not null) { <span class="quiet"><br>@Show.Number(l.Rate)% of ₹@Show.Money(l.Base)</span> }</td><td class="n">@Show.Money(l.Amount)</td></tr> }</tbody><tfoot><tr><td>Total @heading.ToLowerInvariant()</td><td class="n">@Show.Money(total)</td></tr></tfoot></table></div> }
+</div><p class="net">Net pay ₹@Show.Money(s.Net)</p>
+<div><h2>Paid by the employer, in addition</h2><table><tbody>@foreach (var l in Model.Lines.Where(l => l.Type == "Employer")) { <tr><td>@l.Name</td><td class="n">@Show.Money(l.Amount)</td></tr> }</tbody></table></div></div>

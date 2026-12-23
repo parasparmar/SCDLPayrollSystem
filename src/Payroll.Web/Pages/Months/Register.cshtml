@@ -1,0 +1,10 @@
+@page "/Payroll/Register"
+@model Payroll.Web.Pages.Months.RegisterModel
+@{ ViewData["Title"] = "Salary register"; var rows = Model.Rows; }
+<div class="top"><div><h1>Salary register, @Show.Month(Model.Month)</h1><p class="lead"><span class="tag @(Model.Run.Status == "Locked" ? "good" : "warn")">@Model.Run.Status</span> Amounts in ₹.</p></div><div class="noprint"><a href="/Payroll?month=@Model.MonthValue">Back to payroll</a></div></div>
+<div class="card scroll"><table><thead><tr><th>Employee</th><th class="n">Days</th><th class="n">Gross</th><th class="n">PF</th><th class="n">ESI</th><th class="n">Prof. tax</th><th class="n">Income tax</th><th class="n">Net pay</th><th class="n">Employer cost</th></tr></thead><tbody>
+@foreach (var r in rows) { <tr><td><a href="/Payslip/@r.PayslipId">@r.Code</a> @r.Name</td><td class="n">@Show.Days(r.PaidDays)</td><td class="n">@Show.Money(r.Gross)</td><td class="n">@Show.Money(r.Pf)</td><td class="n">@Show.Money(r.Esi)</td><td class="n">@Show.Money(r.ProfessionalTax)</td><td class="n">@Show.Money(r.IncomeTax)</td><td class="n">@Show.Money(r.Net)</td><td class="n">@Show.Money(r.EmployerCost)</td></tr> }
+</tbody><tfoot><tr><td>Total, @rows.Count employees</td><td class="n">@Show.Days(rows.Sum(r => r.PaidDays))</td><td class="n">@Show.Money(rows.Sum(r => r.Gross))</td><td class="n">@Show.Money(rows.Sum(r => r.Pf))</td><td class="n">@Show.Money(rows.Sum(r => r.Esi))</td><td class="n">@Show.Money(rows.Sum(r => r.ProfessionalTax))</td><td class="n">@Show.Money(rows.Sum(r => r.IncomeTax))</td><td class="n">@Show.Money(rows.Sum(r => r.Net))</td><td class="n">@Show.Money(rows.Sum(r => r.EmployerCost))</td></tr></tfoot></table></div>
+<div class="card scroll"><h2>Statutory summary</h2><table><thead><tr><th>Item</th><th>Paid by</th><th class="n">Amount (₹)</th></tr></thead><tbody>
+@foreach (var s in Model.Summary) { <tr><td>@s.Name</td><td>@(s.Type == "Deduction" ? "Employee" : "Employer")</td><td class="n">@Show.Money(s.Amount)</td></tr> }
+</tbody><tfoot><tr><td>Total to pay to authorities</td><td></td><td class="n">@Show.Money(Model.Summary.Sum(s => s.Amount))</td></tr></tfoot></table></div>

@@ -1,0 +1,27 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Months";
+}
+<div class="top">
+    <div><h1>Payroll by month</h1><p class="lead">Prepare a month, have another officer review it, then lock it.</p></div>
+    <form action="/Payroll" method="get" class="picker"><label>Month <input type="month" name="month" value="@DateTime.Today.ToString("yyyy-MM")" required></label><button>Open</button></form>
+</div>
+<div class="card scroll">
+    @if (Model.Runs.Count == 0)
+    {
+        <p>No payroll has been calculated yet. Choose April 2026 to start with the demo data.</p>
+    }
+    else
+    {
+        <table>
+            <thead><tr><th>Month</th><th>Status</th><th>Prepared by</th><th>Approved by</th><th class="n">Payslips</th><th class="n">Gross (₹)</th><th class="n">Net (₹)</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model.Runs)
+                {
+                    <tr><td><a href="/Payroll?month=@r.Month.ToString("yyyy-MM")">@Show.Month(r.Month)</a></td><td><span class="tag @(r.Status == "Locked" ? "good" : "warn")">@r.Status</span></td><td>@r.PreparedByName</td><td>@(r.ApprovedByName ?? "–")</td><td class="n">@r.Payslips</td><td class="n">@Show.Money(r.Gross)</td><td class="n">@Show.Money(r.Net)</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

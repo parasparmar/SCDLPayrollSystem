@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Payroll.Core/Payroll.Core.csproj" />
+  </ItemGroup>
+</Project>

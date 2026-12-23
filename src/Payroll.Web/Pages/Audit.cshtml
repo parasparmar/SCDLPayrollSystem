@@ -1,0 +1,6 @@
+@page
+@model AuditModel
+@{ ViewData["Title"] = "Audit trail"; }
+<div class="top"><div><h1>Audit trail</h1><p class="lead">The latest 200 changes. The database refuses to edit or delete them.</p></div></div>
+<div class="card scroll"><table><thead><tr><th>When</th><th>Who</th><th>Record</th><th>Action</th><th>Details</th></tr></thead><tbody>@foreach (var a in Model.Rows) { <tr><td>@Show.Time(a.ChangedAt)</td><td>@a.Login</td><td>@a.Table</td><td>@a.Action</td><td>@a.Details</td></tr> }
+@if (Model.Rows.Count == 0) { <tr><td colspan="5">Nothing has been changed yet.</td></tr> }</tbody></table></div>

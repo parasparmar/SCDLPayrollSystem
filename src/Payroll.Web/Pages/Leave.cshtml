@@ -1,0 +1,14 @@
+@page
+@model LeaveModel
+@{ ViewData["Title"] = "Leave"; }
+<div class="top"><div><h1>Leave for @Show.Month(Model.Month)</h1><p class="lead">Leave counts only after a second officer approves it.</p></div><partial name="_MonthPicker" model="Model" /></div>
+<div class="card scroll"><table><thead><tr><th>Employee</th><th>Type</th><th class="n">Days</th><th>Reason</th><th>Recorded by</th><th>Approved by</th></tr></thead><tbody>
+@foreach (var r in Model.Rows) {
+<tr><td>@r.Code – @r.Name</td><td>@r.Type</td><td class="n">@Show.Days(r.Days)</td><td>@r.Reason</td><td>@r.RecordedByName</td><td>
+@if (r.ApprovedByName is not null) { @r.ApprovedByName } else if (r.RecordedBy == Model.UserId) { <span class="tag warn">Waiting for another officer</span> } else { <form method="post" asp-page-handler="Approve" asp-route-month="@Model.MonthValue" asp-route-id="@r.Id"><button class="plain">Approve</button></form> }</td></tr> }
+@if (Model.Rows.Count == 0) { <tr><td colspan="6">No leave recorded for this month.</td></tr> }
+</tbody></table></div>
+<form method="post" asp-page-handler="Record" asp-route-month="@Model.MonthValue" class="card stack"><h2>Record leave</h2><div class="fields">
+<label>Employee <select name="employee">@foreach (var e in Model.Employees) { <option value="@e.EmployeeId">@e.Code – @e.Name</option> }</select></label>
+<label>Type <select name="type"><option>Paid</option><option>Unpaid</option></select></label>
+<label>Days <input type="number" step="0.5" min="0.5" max="31" name="days" required></label><label>Reason <input name="reason" maxlength="200" required></label><button>Record leave</button></div></form>

@@ -1,0 +1,45 @@
+@inject IConfiguration Configuration
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Current(string start) => page.StartsWith(start, StringComparison.Ordinal) ? "page" : "false";
+}
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | Payroll</title>
+    <link rel="stylesheet" href="~/site.css" asp-append-version="true">
+</head>
+<body>
+<header class="bar">
+    <a class="brand" href="/">@Configuration["CompanyName"] <span>Payroll</span></a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <nav aria-label="Main">
+            @if (User.IsInRole("PayrollOfficer"))
+            {
+                <a href="/" aria-current="@(page == "/Index" ? "page" : "false")">Months</a>
+                <a href="/Employees" aria-current="@Current("/Employees")">Employees</a>
+                <a href="/Attendance" aria-current="@Current("/Attendance")">Attendance</a>
+                <a href="/Leave" aria-current="@Current("/Leave")">Leave</a>
+                <a href="/Payroll" aria-current="@Current("/Months")">Payroll</a>
+                <a href="/Rules" aria-current="@Current("/Rules")">Rules</a>
+                <a href="/Users" aria-current="@Current("/Users")">Logins</a>
+                <a href="/Audit" aria-current="@Current("/Audit")">Audit</a>
+            }
+            else
+            {
+                <a href="/MyPayslips" aria-current="@Current("/MyPayslips")">My payslips</a>
+            }
+        </nav>
+        <form method="post" asp-page="/Logout" class="who"><span>@User.Identity.Name</span><button class="plain">Sign out</button></form>
+    }
+</header>
+<main>
+    @if (TempData["Done"] is string done) { <p class="note good" role="status">@done</p> }
+    @if (TempData["Refused"] is string refused) { <p class="note bad" role="alert"><strong>Not done.</strong> @refused</p> }
+    @RenderBody()
+</main>
+</body>
+</html>

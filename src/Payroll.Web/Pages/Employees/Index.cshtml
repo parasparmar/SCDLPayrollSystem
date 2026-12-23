@@ -1,0 +1,11 @@
+@page
+@model Payroll.Web.Pages.Employees.IndexModel
+@{ ViewData["Title"] = "Employees"; }
+<div class="top"><h1>Employees</h1><a class="button" href="/Employees/Edit">Add employee</a></div>
+<div class="card scroll"><table><thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Joined</th><th>Resigned</th><th>Exit</th><th>Schemes</th></tr></thead><tbody>
+@foreach (var e in Model.Employees) {
+<tr><td><a href="/Employees/Edit?id=@e.Id">@e.Code</a></td><td>@e.FullName</td><td>@e.DepartmentName</td><td>@Show.Date(e.JoinDate)</td><td>@Show.Date(e.ResignationDate)</td><td>@Show.Date(e.ExitDate)</td>
+<td class="quiet">@string.Join(", ", new[] { e.IsPfMember ? "PF" : null, e.IsPensionMember ? "Pension" : null, e.IsEsiCovered ? "ESI" : null }.Where(x => x is not null))</td></tr>
+}</tbody></table></div>
+<form method="post" asp-page-handler="Department" class="card"><h2>Departments</h2><p class="quiet">@string.Join(", ", Model.Departments.Select(d => d.Name))</p>
+<div class="picker"><label>New department <input name="name" maxlength="100" required></label><button class="plain">Add</button></div></form>

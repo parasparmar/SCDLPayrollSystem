@@ -1,0 +1,28 @@
+@page "/Payroll"
+@model Payroll.Web.Pages.Months.IndexModel
+@{ ViewData["Title"] = "Payroll"; var run = Model.Run; }
+<div class="top"><div><h1>Payroll for @Show.Month(Model.Month)</h1>
+<p class="lead">@if (run is null) { <text>Not calculated yet.</text> } else { <span class="tag @(Model.IsLocked ? "good" : "warn")">@run.Status</span> <text>Prepared by @run.PreparedByName.</text> @if (Model.IsLocked) { <text>Approved by @run.ApprovedByName on @Show.Time(run.ApprovedAt).</text> } }</p></div>
+<partial name="_MonthPicker" model="Model" /></div>
+@if (run is null || !Model.IsLocked) {
+<form method="post" asp-page-handler="Calculate" asp-route-month="@Model.MonthValue" class="card"><button>@(run is null ? "Calculate draft" : "Recalculate draft")</button> <span class="quiet">Whoever calculates the draft becomes its preparer.</span></form> }
+<div class="card"><h2>1. Nobody is missing <span class="tag @(Model.Missing.Count == 0 ? "good" : "bad")">@(Model.Missing.Count == 0 ? "Complete" : $"{Model.Missing.Count} missing")</span></h2>
+@if (Model.Missing.Count == 0) { <p class="quiet">Every active employee has attendance for this month.</p> } else { <p>No attendance for @string.Join(", ", Model.Missing). <a href="/Attendance?month=@Model.MonthValue">Enter it</a></p> }</div>
+<div class="card"><h2>2. Exceptions <span class="tag @(Model.OpenCount == 0 ? "good" : "bad")">@(Model.OpenCount == 0 ? "None open" : $"{Model.OpenCount} open of {Model.Exceptions.Count}")</span></h2>
+<p class="quiet">A flag is a question, not proof of wrongdoing. Each one needs its own reason; there is no approve-all button.</p>
+@if (Model.Exceptions.Count > 0) { <div class="scroll"><table><thead><tr><th>Employee</th><th>Exception</th><th class="n">Days</th><th>Review</th></tr></thead><tbody>
+@foreach (var x in Model.Exceptions) { <tr><td>@x.EmployeeCode</td><td>@Show.Exception(x.ExceptionType)</td><td class="n">@Show.Days(x.Days)</td><td>
+@if (x.ExceptionType == "PAID_AFTER_EXIT") { <a href="/Attendance?month=@Model.MonthValue">Correct the attendance.</a> <text>This can never be accepted.</text> }
+else if (!Model.IsOpen(x)) { <text>@x.ReviewNote</text> <span class="quiet">– @Model.Logins.GetValueOrDefault(x.ReviewedBy ?? 0)</span> }
+else if (x.ReviewedBy is not null) { <span class="tag warn">Reviewed by the preparer, so it does not count</span> }
+else if (run is null) { <span class="quiet">Calculate the draft first</span> }
+else if (Model.IsPreparer) { <span class="tag warn">Waiting for another officer</span> }
+else { <form method="post" asp-page-handler="Review" asp-route-month="@Model.MonthValue" class="review"><input type="hidden" name="attendance" value="@x.AttendanceId"><input type="hidden" name="type" value="@x.ExceptionType"><input name="note" aria-label="Reason for accepting @x.EmployeeCode @Show.Exception(x.ExceptionType)" placeholder="What did you check?" minlength="10" maxlength="500" required><button class="plain">Accept</button></form> }
+</td></tr> }</tbody></table></div> }</div>
+@if (run is not null) {
+<div class="card"><h2>3. Reconciliation <span class="tag @(Model.Balanced ? "good" : "bad")">@(Model.Balanced ? "All totals agree" : "Totals differ")</span></h2><div class="scroll"><table><thead><tr><th>Total</th><th class="n">From source records</th><th class="n">From payslips</th><th class="n">Difference</th></tr></thead><tbody>
+@foreach (var t in Model.Totals) { var count = t.CheckName is "Employees" or "Paid days"; <tr><td>@t.CheckName@(count ? "" : " (₹)")</td><td class="n">@(count ? Show.Days(t.Expected) : Show.Money(t.Expected))</td><td class="n">@(count ? Show.Days(t.Actual) : Show.Money(t.Actual))</td><td class="n">@(count ? Show.Days(t.Difference) : Show.Money(t.Difference))</td></tr> }
+</tbody></table></div></div>
+<div class="card"><h2>4. Results</h2><p><a href="/Payroll/Register?month=@Model.MonthValue">Salary register, payslips and statutory summary</a></p>
+@if (!Model.IsLocked) { <form method="post" asp-page-handler="Lock" asp-route-month="@Model.MonthValue"><input type="hidden" name="run" value="@run.Id"><button disabled="@(!Model.Ready || Model.IsPreparer)">Approve and lock</button>
+<span class="quiet">@(Model.IsPreparer ? "You prepared this payroll, so another officer must approve it." : Model.Ready ? "This cannot be undone." : "Available when checks 1 to 3 pass.")</span></form> }</div> }

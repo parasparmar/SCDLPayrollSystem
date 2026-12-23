@@ -1,0 +1,18 @@
+@page
+@model AttendanceModel
+@{ ViewData["Title"] = "Attendance"; }
+<div class="top"><div><h1>Attendance for @Show.Month(Model.Month)</h1><p class="lead">A card swipe shows that a card was used. Only a work login, weekly off or approved leave supports a paid day.</p></div><partial name="_MonthPicker" model="Model" /></div>
+@if (Model.Editing is { } a) {
+<form method="post" class="card stack" asp-route-month="@Model.MonthValue"><h2>@a.Code – @a.Name</h2><input type="hidden" name="employee" value="@a.EmployeeId">
+<div class="fields">
+<label>Paid days <input type="number" step="0.5" min="0" max="31" name="paid" value="@Show.Number(a.AttendanceId is null ? Model.DaysInMonth : a.PaidDays)" required autofocus></label>
+<label>Unpaid days <input type="number" step="0.5" min="0" max="31" name="unpaid" value="@Show.Number(a.UnpaidDays)" required></label>
+<label>Weekly offs and holidays <input type="number" step="0.5" min="0" max="31" name="off" value="@Show.Number(a.NonWorkingDays)" required></label>
+<label>Door access days <input type="number" step="0.5" min="0" max="31" name="access" value="@Show.Number(a.AccessDays)"></label>
+<label>Work login days <input type="number" step="0.5" min="0" max="31" name="login" value="@Show.Number(a.WorkLoginDays)"></label></div>
+<p class="quiet">Paid and unpaid days must add up to @Model.DaysInMonth.</p><div><button>Save attendance</button> <a class="button plain" href="/Attendance?month=@Model.MonthValue">Cancel</a></div></form> }
+<div class="card scroll"><table><thead><tr><th>Employee</th><th class="n">Paid</th><th class="n">Unpaid</th><th class="n">Weekly offs</th><th class="n">Door access</th><th class="n">Work login</th><th></th></tr></thead><tbody>
+@foreach (var r in Model.Rows) {
+<tr><td>@r.Code – @r.Name</td>@if (r.AttendanceId is null) { <td colspan="5"><span class="tag bad">No attendance recorded</span></td> } else { <td class="n">@Show.Days(r.PaidDays)</td><td class="n">@Show.Days(r.UnpaidDays)</td><td class="n">@Show.Days(r.NonWorkingDays)</td><td class="n">@Show.Days(r.AccessDays)</td><td class="n">@Show.Days(r.WorkLoginDays)</td> }
+<td><a href="/Attendance?month=@Model.MonthValue&edit=@r.EmployeeId">@(r.AttendanceId is null ? "Enter" : "Edit")</a></td></tr>
+}</tbody></table></div>

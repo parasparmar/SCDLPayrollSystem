@@ -1,3 +1,5 @@
 @page
-@{ ViewData["Title"] = "Not allowed"; Response.StatusCode = 403; }
+@{
+    ViewData["Title"] = "Not allowed"; Response.StatusCode = 403;
+}
 <div class="card narrow"><h1>Not allowed</h1><p>Your login does not have access to that page.</p><a href="/">Go to your home page</a></div>

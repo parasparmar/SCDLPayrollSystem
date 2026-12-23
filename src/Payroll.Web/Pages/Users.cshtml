@@ -1,7 +1,19 @@
 @page
 @model UsersModel
-@{ ViewData["Title"] = "Logins"; }
+@{
+    ViewData["Title"] = "Logins";
+}
 <div class="top"><div><h1>Logins</h1><p class="lead">Payroll officers can prepare or approve. Employees see only their own final payslips.</p></div></div>
-<div class="card scroll"><table><thead><tr><th>Login</th><th>Role</th><th>Employee</th></tr></thead><tbody>@foreach (var u in Model.Users) { <tr><td>@u.Login</td><td>@(u.Role == "PayrollOfficer" ? "Payroll officer" : "Employee")</td><td>@(u.EmployeeName ?? "–")</td></tr> }</tbody></table></div>
-<form method="post" class="card stack"><h2>Add an employee login</h2><div class="fields"><label>Employee <select name="employee">@foreach (var e in Model.WithoutLogin) { <option value="@e.Id">@e.Code – @e.FullName</option> }</select></label>
-<label>Login name <input name="login" maxlength="100" autocomplete="off" required></label><label>Password, at least 10 characters <input type="password" name="password" minlength="10" autocomplete="new-password" required></label><button>Create login</button></div></form>
+<div class="card scroll"><table><thead><tr><th>Login</th><th>Role</th><th>Employee</th></tr></thead><tbody>@foreach (var u in Model.Users) {
+    <tr><td>@u.Login</td><td>@(u.Role == "PayrollOfficer" ? "Payroll officer" : "Employee")</td><td>@(u.EmployeeName ?? "–")</td></tr>
+}
+</tbody></table></div>
+<form method="post" class="card stack">
+    <h2>Add an employee login</h2><div class="fields">
+    <label>Employee <select name="employee">@foreach (var e in Model.WithoutLogin) {
+        <option value="@e.Id">@e.Code – @e.FullName</option>
+    }
+</select></label>
+<label>Login name <input name="login" maxlength="100" autocomplete="off" required></label><label>Password, at least 10 characters <input type="password" name="password" minlength="10" autocomplete="new-password" required></label><button>Create login</button>
+</div>
+</form>

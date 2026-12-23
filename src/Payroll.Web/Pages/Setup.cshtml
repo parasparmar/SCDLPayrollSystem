@@ -1,10 +1,15 @@
 @page
 @model SetupModel
-@{ ViewData["Title"] = "First-time setup"; var user = Model.Pending[0]; }
+@{
+    ViewData["Title"] = "First-time setup"; var user = Model.Pending[0];
+}
 <form method="post" class="card narrow stack">
     <h1>First-time setup</h1>
     <p class="lead">Choose a password for <strong>@user.Login</strong>. @(Model.Pending.Count > 1 ? $"{Model.Pending.Count} logins still need one." : "This is the last one.")</p>
-    @if (Model.Error is not null) { <p class="note bad" role="alert">@Model.Error</p> }
+    @if (Model.Error is not null)
+    {
+        <p class="note bad" role="alert">@Model.Error</p>
+    }
     <input type="hidden" name="id" value="@user.Id">
     <label>Password, at least 10 characters <input name="password" type="password" autocomplete="new-password" minlength="10" required autofocus></label>
     <label>Same password again <input name="again" type="password" autocomplete="new-password" required></label>

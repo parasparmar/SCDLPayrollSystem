@@ -11,13 +11,18 @@ public class PayrollCalculatorTests
     // Basic 18,000 + HRA 14,000 + conveyance 8,000 = gross 40,000. Excluded 22,000 is 2,000 over the 50% limit, so wages = 20,000.
     private static PayrollInput Worked(int year, int month) => new()
     {
-        EmployeeCode = "E001", PayMonth = new DateOnly(year, month, 1), Gender = 'M', IsEsiCovered = true,
+        EmployeeCode = "E001",
+        PayMonth = new DateOnly(year, month, 1),
+        Gender = 'M',
+        IsEsiCovered = true,
         PaidDays = DateTime.DaysInMonth(year, month),
         Salary = [new("BASIC", 18000, false), new("HRA", 14000, true), new("CONVEYANCE", 8000, true)]
     };
     private static PayrollInput Simple(decimal basic, char gender = 'M', int month = 10) => Worked(month < 4 ? 2027 : 2026, month) with
     {
-        Gender = gender, IsEsiCovered = false, Salary = [new("BASIC", basic, false)]
+        Gender = gender,
+        IsEsiCovered = false,
+        Salary = [new("BASIC", basic, false)]
     };
 
     [Fact] // UT-01
@@ -126,7 +131,10 @@ public class PayrollCalculatorTests
             var month = new DateOnly(2026, 4, 1).AddMonths(i);
             var slip = _calculator.Calculate(Simple(150000) with
             {
-                PayMonth = month, PaidDays = DateTime.DaysInMonth(month.Year, month.Month), YearToDateGross = gross, YearToDateTax = tax
+                PayMonth = month,
+                PaidDays = DateTime.DaysInMonth(month.Year, month.Month),
+                YearToDateGross = gross,
+                YearToDateTax = tax
             });
             if (i == 0) Assert.Equal(12567m, slip.Amount("TDS"));
             gross += slip.GrossPay;

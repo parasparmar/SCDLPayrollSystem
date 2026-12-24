@@ -43,11 +43,16 @@
 </div>
 <form method="post" asp-page-handler="Record" asp-route-month="@Model.MonthValue" class="card stack">
     <h2>Record leave</h2><div class="fields">
-    <label>Employee <select name="employee">@foreach (var e in Model.Employees) {
-        <option value="@e.EmployeeId">@e.Code – @e.Name</option>
-    }
-</select></label>
-<label>Type <select name="type"><option>Paid</option><option>Unpaid</option></select></label>
-<label>Days <input type="number" step="0.5" min="0.5" max="31" name="days" required></label><label>Reason <input name="reason" maxlength="200" required></label><button>Record leave</button>
+    <label>
+        Employee
+        <select name="employee">
+            @foreach (var e in Model.Employees)
+            {
+                <option value="@e.EmployeeId">@e.Code – @e.Name</option>
+            }
+        </select>
+    </label>
+    <label>Type <select name="type"><option>Paid</option><option>Unpaid</option></select></label>
+    <label>Days <input type="number" step="0.5" min="0.5" max="31" name="days" required></label><label>Reason <input name="reason" maxlength="200" required></label><button>Record leave</button>
 </div>
 </form>
